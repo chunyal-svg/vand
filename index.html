@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="V&amp;">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>V&amp;</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{color-scheme:only light}
+html,body{margin:0;height:100%;background:#fff;overflow:hidden}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#fff}
+#sp{position:fixed;inset:0;background:#C3E807;display:grid;place-items:center;transition:opacity .3s}
+#sp img{width:120px;height:120px}
+#sp.out{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="sp"><img src="icon-512.png" alt="V&amp;"></div>
+<iframe id="app" title="V&amp;" src="https://script.google.com/macros/s/AKfycbx4-rV8kNK7OqShpReziY0nnyBH9ZyfQZuX_Rf9_r1FZ3xIdo6GV24gScJu9jpJck7jQg/exec" allow="camera; clipboard-write; fullscreen"></iframe>
+<script>
+var sp=document.getElementById('sp');function hide(){sp.className='out'}
+document.getElementById('app').addEventListener('load',function(){setTimeout(hide,400)});setTimeout(hide,6000);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+</script>
+</body>
+</html>
