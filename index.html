@@ -28,6 +28,13 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;back
 <script>
 var sp=document.getElementById('sp');function hide(){sp.className='out'}
 document.getElementById('app').addEventListener('load',function(){setTimeout(hide,400)});setTimeout(hide,6000);
+(function(){var O=/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/,tc=document.querySelector('meta[name=theme-color]');
+function dark(d){document.body.style.background=d?'#0b0c0a':'#fff';document.getElementById('app').style.background=d?'#0b0c0a':'#fff';if(tc)tc.content=d?'#0b0c0a':'#ffffff';var st=document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]');if(st)st.content=d?'black':'default';try{localStorage.setItem('vand_dark',d?'1':'')}catch(e){}}
+try{if(localStorage.getItem('vand_dark'))dark(true)}catch(e){}
+addEventListener('message',function(e){if(!O.test(e.origin)||!e.data||typeof e.data!=='object')return;var m=e.data;
+if(m.vand==='tok'){try{if(m.t&&typeof m.t==='string'&&m.t.length<400)localStorage.setItem('vand_token',m.t);else if(!m.t)localStorage.removeItem('vand_token')}catch(x){}}
+else if(m.vand==='theme'){dark(!!m.dark);try{if(/^(light|dark|auto)$/.test(m.mode))localStorage.setItem('vand_theme',m.mode)}catch(x){}}
+else if(m.vand==='hello'){var t='',th='';try{t=localStorage.getItem('vand_token')||'';th=localStorage.getItem('vand_theme')||''}catch(x){}e.source.postMessage({vand:'tok',t:t,theme:th},e.origin)}});})();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
 </script>
 </body>
