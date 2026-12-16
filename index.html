@@ -28,7 +28,7 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;back
 </style>
 </head>
 <body>
-<div id="bdg"><p><b>Show a number on the V&amp; icon?</b>When something needs you, like the apps next to it.</p><button class="ok" id="bdgOk">Turn on</button><button class="x" id="bdgX" aria-label="Not now">&times;</button></div>
+<div id="bdg"><p><b>Turn on V&amp; notifications?</b>Get a message and a number on the V&amp; icon when something needs you.</p><button class="ok" id="bdgOk">Turn on</button><button class="x" id="bdgX" aria-label="Not now">&times;</button></div>
 <div id="sp"><img src="icon-512.png?v=8" alt="V&amp;"></div>
 <iframe id="app" title="V&amp;" src="https://script.google.com/macros/s/AKfycbx4-rV8kNK7OqShpReziY0nnyBH9ZyfQZuX_Rf9_r1FZ3xIdo6GV24gScJu9jpJck7jQg/exec" allow="camera; clipboard-write; fullscreen"></iframe>
 <script>
@@ -37,19 +37,25 @@ document.getElementById('app').addEventListener('load',function(){setTimeout(hid
 (function(){var O=/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/,tc=document.querySelector('meta[name=theme-color]');
 function dark(d){document.body.style.background=d?'#0b0c0a':'#fff';document.getElementById('app').style.background=d?'#0b0c0a':'#fff';if(tc)tc.content=d?'#0b0c0a':'#ffffff';var st=document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]');if(st)st.content=d?'black':'default';try{localStorage.setItem('vand_dark',d?'1':'')}catch(e){}}
 try{if(localStorage.getItem('vand_dark'))dark(true)}catch(e){}
-addEventListener('message',function(e){if(!O.test(e.origin)||!e.data||typeof e.data!=='object')return;var m=e.data;
-if(m.vand==='tok'){try{if(m.t&&typeof m.t==='string'&&m.t.length<400)localStorage.setItem('vand_token',m.t);else if(!m.t)localStorage.removeItem('vand_token')}catch(x){}}
+addEventListener('message',function(e){if(!O.test(e.origin)||!e.data||typeof e.data!=='object')return;var m=e.data;window.__src=e.source;window.__org=e.origin;
+if(m.vand==='tok'){try{if(m.t&&typeof m.t==='string'&&m.t.length<400)localStorage.setItem('vand_token',m.t);else if(!m.t){localStorage.removeItem('vand_token');window.pushOff&&pushOff()}}catch(x){}}
+else if(m.vand==='vapid'){window.pushKey&&pushKey(m.k)}
+else if(m.vand==='pid'){if(/^[a-f0-9]{32}$/.test(m.pid)&&window.caches)caches.open('vand').then(function(c){return c.put('pid',new Response(m.pid))}).catch(function(){})}
 else if(m.vand==='theme'){dark(!!m.dark);try{if(/^(light|dark|auto)$/.test(m.mode))localStorage.setItem('vand_theme',m.mode)}catch(x){}}
 else if(m.vand==='badge'){badge(m.n)}
 else if(m.vand==='hello'){var t='',th='';try{t=localStorage.getItem('vand_token')||'';th=localStorage.getItem('vand_theme')||''}catch(x){}e.source.postMessage({vand:'tok',t:t,theme:th},e.origin)}});})();
-(function(){var n0=0,box=document.getElementById('bdg'),can='setAppBadge' in navigator,inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-function perm(){return window.Notification?Notification.permission:'granted'}
+(function(){var n0=0,key='',box=document.getElementById('bdg'),can='setAppBadge' in navigator,push='PushManager' in window&&'serviceWorker' in navigator,inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+function perm(){return window.Notification?Notification.permission:'denied'}
 function set(n){if(!can||perm()!=='granted')return;try{n>0?navigator.setAppBadge(n):navigator.clearAppBadge()}catch(e){}}
-window.badge=function(n){n=Math.max(0,Math.min(999,parseInt(n,10)||0));n0=n;set(n);
-if(n>0&&can&&inst&&window.Notification&&perm()==='default'){var d=0;try{d=+localStorage.getItem('vand_bdg_no')||0}catch(e){}if(Date.now()-d>7*864e5)box.className='on'}};
-document.getElementById('bdgOk').onclick=function(){box.className='';Notification.requestPermission().then(function(){set(n0)}).catch(function(){})};
+function ask(){if(!inst||!window.Notification||perm()!=='default'||!(can||push))return;var d=0;try{d=+localStorage.getItem('vand_bdg_no')||0}catch(e){}if(Date.now()-d>7*864e5)box.className='on'}
+function b64(k){var s=(k+'===='.slice((k.length+3)%4)).replace(/-/g,'+').replace(/_/g,'/'),r=atob(s),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a}
+function sub(){if(!push||!key||perm()!=='granted')return;navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription().then(function(s){return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(key)})})}).then(function(s){if(s&&window.__src)window.__src.postMessage({vand:'sub',sub:{endpoint:s.endpoint}},window.__org)}).catch(function(){})}
+window.badge=function(n){n=Math.max(0,Math.min(999,parseInt(n,10)||0));n0=n;set(n);if(n>0)ask()};
+window.pushKey=function(k){if(typeof k!=='string'||k.length>200)return;key=k;if(perm()==='granted')sub();else ask()};
+window.pushOff=function(){if(push)navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription()}).then(function(s){s&&s.unsubscribe()}).catch(function(){});if(window.caches)caches.open('vand').then(function(c){c.delete('pid')}).catch(function(){});set(0)};
+document.getElementById('bdgOk').onclick=function(){box.className='';if(push&&key&&window.__reg){window.__reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(key)}).then(function(s){set(n0);if(window.__src)window.__src.postMessage({vand:'sub',sub:{endpoint:s.endpoint}},window.__org)}).catch(function(){})}else Notification.requestPermission().then(function(){set(n0);sub()}).catch(function(){})};
 document.getElementById('bdgX').onclick=function(){box.className='';try{localStorage.setItem('vand_bdg_no',Date.now())}catch(e){}};})();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(function(r){window.__reg=r;r.update()}).catch(function(){});
 </script>
 </body>
 </html>
