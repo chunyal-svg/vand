@@ -21,9 +21,14 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;back
 #sp{position:fixed;inset:0;background:#B5D800;display:grid;place-items:center;transition:opacity .3s}
 #sp img{width:120px;height:120px;border-radius:28px}
 #sp.out{opacity:0;pointer-events:none}
+#bdg{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);z-index:5;background:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:14px 14px 14px 16px;display:none;align-items:center;gap:12px;font:14px/1.35 -apple-system,system-ui,sans-serif;color:#141412}
+#bdg.on{display:flex}#bdg p{margin:0;flex:1}#bdg b{display:block;font-size:15px}
+#bdg .ok{background:#C3E807;border:0;border-radius:999px;padding:9px 14px;font:600 14px -apple-system,system-ui,sans-serif;color:#141412}
+#bdg .x{background:none;border:0;font-size:20px;color:#8a8a85;padding:4px 6px}
 </style>
 </head>
 <body>
+<div id="bdg"><p><b>Show a number on the V&amp; icon?</b>When something needs you, like the apps next to it.</p><button class="ok" id="bdgOk">Turn on</button><button class="x" id="bdgX" aria-label="Not now">&times;</button></div>
 <div id="sp"><img src="icon-512.png?v=8" alt="V&amp;"></div>
 <iframe id="app" title="V&amp;" src="https://script.google.com/macros/s/AKfycbx4-rV8kNK7OqShpReziY0nnyBH9ZyfQZuX_Rf9_r1FZ3xIdo6GV24gScJu9jpJck7jQg/exec" allow="camera; clipboard-write; fullscreen"></iframe>
 <script>
@@ -35,7 +40,15 @@ try{if(localStorage.getItem('vand_dark'))dark(true)}catch(e){}
 addEventListener('message',function(e){if(!O.test(e.origin)||!e.data||typeof e.data!=='object')return;var m=e.data;
 if(m.vand==='tok'){try{if(m.t&&typeof m.t==='string'&&m.t.length<400)localStorage.setItem('vand_token',m.t);else if(!m.t)localStorage.removeItem('vand_token')}catch(x){}}
 else if(m.vand==='theme'){dark(!!m.dark);try{if(/^(light|dark|auto)$/.test(m.mode))localStorage.setItem('vand_theme',m.mode)}catch(x){}}
+else if(m.vand==='badge'){badge(m.n)}
 else if(m.vand==='hello'){var t='',th='';try{t=localStorage.getItem('vand_token')||'';th=localStorage.getItem('vand_theme')||''}catch(x){}e.source.postMessage({vand:'tok',t:t,theme:th},e.origin)}});})();
+(function(){var n0=0,box=document.getElementById('bdg'),can='setAppBadge' in navigator,inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+function perm(){return window.Notification?Notification.permission:'granted'}
+function set(n){if(!can||perm()!=='granted')return;try{n>0?navigator.setAppBadge(n):navigator.clearAppBadge()}catch(e){}}
+window.badge=function(n){n=Math.max(0,Math.min(999,parseInt(n,10)||0));n0=n;set(n);
+if(n>0&&can&&inst&&window.Notification&&perm()==='default'){var d=0;try{d=+localStorage.getItem('vand_bdg_no')||0}catch(e){}if(Date.now()-d>7*864e5)box.className='on'}};
+document.getElementById('bdgOk').onclick=function(){box.className='';Notification.requestPermission().then(function(){set(n0)}).catch(function(){})};
+document.getElementById('bdgX').onclick=function(){box.className='';try{localStorage.setItem('vand_bdg_no',Date.now())}catch(e){}};})();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
 </script>
 </body>
