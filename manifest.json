@@ -1,7 +1,7 @@
 {
   "name": "V&",
   "short_name": "V&",
-  "description": "V app: leave, claims, approvals",
+  "description": "V&: leave, claims, approvals",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
