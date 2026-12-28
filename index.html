@@ -50,7 +50,7 @@ function show(on){box.classList.toggle('on',!!on);lay()}
 function lay(){var f=document.getElementById('app'),h=box.classList.contains('on')?box.getBoundingClientRect().bottom+10:0;f.style.top=h+'px';f.style.height=h?'calc(100% - '+h+'px)':'100%'}addEventListener('resize',lay);
 function perm(){return window.Notification?Notification.permission:'denied'}
 function set(n){if(!can||perm()!=='granted')return;try{n>0?navigator.setAppBadge(n):navigator.clearAppBadge()}catch(e){}}
-function ask(force){if(!inst||!window.Notification||perm()==='denied'||!(can||push))return;if(perm()==='granted'&&!force)return;var d=0;try{d=+localStorage.getItem('vand_push_no')||0}catch(e){}if(Date.now()-d>7*864e5)show(1)}
+function ask(force){if(!inst||!window.Notification||perm()==='denied'||!(can||push))return;if(perm()==='granted'&&!force)return;var d=0;try{d=+localStorage.getItem('vand_push_no2')||0}catch(e){}if(Date.now()-d>7*864e5)show(1)}
 function b64(k){k=String(k||'').replace(/[^A-Za-z0-9\-_+\/]/g,'');var s=(k+'='.repeat((4-k.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'),r=atob(s),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a}
 function sub(bad){if(!push||!key||perm()!=='granted')return;navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription().then(function(s){return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(key)})})}).then(function(s){if(s&&window.__src)window.__src.postMessage({vand:'sub',sub:{endpoint:s.endpoint}},window.__org)}).catch(function(){bad&&bad()})}
 window.badge=function(n){n=Math.max(0,Math.min(999,parseInt(n,10)||0));n0=n;set(n);if(n>0)ask()};
@@ -63,7 +63,7 @@ if(!window.Notification){say('This browser cannot show notifications. '+hint);re
 if(Notification.permission==='denied'){say('Notifications are blocked on this phone. '+hint);return}
 say('Asking your phone…');var ans=0;setTimeout(function(){if(!ans&&!done)say('No answer from the phone. '+hint)},6000);
 try{var r=Notification.requestPermission(function(p){ans=1;if(p==='granted')go()});if(r&&r.then)r.then(function(p){ans=1;if(p==='granted')go();else say('Permission: '+p+'. '+hint)})}catch(e){say('Could not ask: '+e)}};
-document.getElementById('bdgX').onclick=function(){show(0);try{localStorage.setItem('vand_push_no',Date.now())}catch(e){}};})();
+document.getElementById('bdgX').onclick=function(){show(0);try{localStorage.setItem('vand_push_no2',Date.now())}catch(e){}};})();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(function(r){window.__reg=r;r.update()}).catch(function(){});
 </script>
 </body>
