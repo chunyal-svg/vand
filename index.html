@@ -41,13 +41,21 @@ document.getElementById('app').addEventListener('load',function(){setTimeout(hid
 function dark(d){d=!!d;var h=document.documentElement,was=h.className==='dk';document.getElementById('bdg').classList.toggle('dk',d);h.className=d?'dk':'';
 if(d!==was){/* iPhone reads the colour behind its clock one change late: show a thin top strip twice, so it reads again after the new colour is on screen */var n=document.createElement('meta');n.name='theme-color';n.content=d?'#0E1511':'#EFF3EA';tc.parentNode.replaceChild(n,tc);tc=n;[80,600].forEach(function(ms){setTimeout(function(){var o=document.createElement('div');o.className='top';document.body.appendChild(o);setTimeout(function(){o.remove()},300)},ms)})}}
 dark(document.documentElement.className==='dk');
+/* Light / Dark / Auto. The saved choice wins while the app starts. When someone picks another look by hand on an iPhone home-screen app, open again once: iPhone only reads the colour behind its clock on a fresh start. */
+var held=null,first=true;
+function saved(){try{return localStorage.getItem('vand_theme')||''}catch(e){return''}}
+function theme(m){var ok=/^(light|dark|auto)$/.test(m.mode),old=saved(),boot=first;first=false;
+if(boot&&ok&&old&&old!==m.mode){held=m;setTimeout(function(){if(held){var h=held;held=null;put(h)}},1500);return}
+var flip=!!m.dark!==(document.documentElement.className==='dk'),hand=!boot&&!held&&ok&&old&&old!==m.mode;held=null;put(m);
+if(flip&&hand&&navigator.standalone===true){sp.style.display='';sp.className='';setTimeout(function(){location.reload()},450)}}
+function put(m){dark(m.dark);try{if(/^(light|dark|auto)$/.test(m.mode))localStorage.setItem('vand_theme',m.mode)}catch(e){}}
 addEventListener('message',function(e){if(!O.test(e.origin)||!e.data||typeof e.data!=='object')return;var m=e.data;window.__src=e.source;window.__org=e.origin;
 if(m.vand==='tok'){try{if(m.t&&typeof m.t==='string'&&m.t.length<400)localStorage.setItem('vand_token',m.t);else if(!m.t){localStorage.removeItem('vand_token');window.pushOff&&pushOff()}}catch(x){}}
 else if(m.vand==='vapid'){window.pushKey&&pushKey(m.k)}
 else if(m.vand==='pid'){if(/^[a-f0-9]{32}$/.test(m.pid)&&window.caches)caches.open('vand').then(function(c){return c.put('pid',new Response(m.pid))}).catch(function(){})}
-else if(m.vand==='theme'){dark(!!m.dark);try{if(/^(light|dark|auto)$/.test(m.mode))localStorage.setItem('vand_theme',m.mode)}catch(x){}}
+else if(m.vand==='theme'){theme(m)}
 else if(m.vand==='badge'){badge(m.n)}
-else if(m.vand==='hello'){var t='',th='';try{t=localStorage.getItem('vand_token')||'';th=localStorage.getItem('vand_theme')||''}catch(x){}e.source.postMessage({vand:'tok',t:t,theme:th},e.origin)}});})();
+else if(m.vand==='hello'){held=null;var t='',th='';try{t=localStorage.getItem('vand_token')||'';th=localStorage.getItem('vand_theme')||''}catch(x){}e.source.postMessage({vand:'tok',t:t,theme:th},e.origin)}});})();
 (function(){var n0=0,key='',box=document.getElementById('bdg'),can='setAppBadge' in navigator,push='PushManager' in window&&'serviceWorker' in navigator,inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 function show(on){box.classList.toggle('on',!!on);lay()}
 function lay(){var f=document.getElementById('app'),h=box.classList.contains('on')?box.getBoundingClientRect().bottom+10:0;f.style.top=h+'px';f.style.height=h?'calc(100% - '+h+'px)':'100%'}addEventListener('resize',lay);
