@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="only light">
 <meta name="theme-color" content="#EFF3EA">
-<script>/* dark look from the first moment, before the app loads */try{if(localStorage.getItem('vand_dark')){document.documentElement.className='dk';document.querySelector('meta[name=theme-color]').content='#0E1511'}}catch(e){}</script>
+<script>/* right colour from the very first moment: iPhone takes the colour behind its clock from the first screen */(function(){var t='';try{t=localStorage.getItem('vand_theme')||''}catch(e){}if(t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.className='dk';document.querySelector('meta[name=theme-color]').content='#0E1511'}})();</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="V&amp;">
@@ -22,6 +22,7 @@ iframe{position:fixed;inset:0;z-index:1;width:100%;height:100%;border:0;display:
 #sp{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-items:center;transition:opacity .3s}
 #sp img{width:120px;height:120px;border-radius:28px}
 #sp.out{opacity:0;pointer-events:none}
+.top{position:fixed;left:0;right:0;top:0;height:5px;z-index:30;background:var(--bg)}
 #bdg{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);z-index:10;background:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:14px 14px 14px 16px;display:none;align-items:center;gap:12px;font:14px/1.35 -apple-system,system-ui,sans-serif;color:#141412}
 #bdg.on{display:flex}#bdg p{margin:0;flex:1}#bdg b{display:block;font-size:15px}
 #bdg .ok{background:#C3E807;border:0;border-radius:999px;padding:9px 14px;font:600 14px -apple-system,system-ui,sans-serif;color:#141412}
@@ -37,8 +38,9 @@ iframe{position:fixed;inset:0;z-index:1;width:100%;height:100%;border:0;display:
 var sp=document.getElementById('sp');function hide(){sp.className='out';setTimeout(function(){sp.style.display='none'},350)}
 document.getElementById('app').addEventListener('load',function(){setTimeout(hide,400)});setTimeout(hide,6000);
 (function(){var O=/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/,tc=document.querySelector('meta[name=theme-color]');
-function dark(d){var bx=document.getElementById('bdg');bx.classList.toggle('dk',!!d);document.documentElement.className=d?'dk':'';if(tc)tc.content=d?'#0E1511':'#EFF3EA';var st=document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]');if(st)st.content=d?'black':'default';try{localStorage.setItem('vand_dark',d?'1':'')}catch(e){}}
-try{if(localStorage.getItem('vand_dark'))dark(true)}catch(e){}
+function dark(d){d=!!d;var h=document.documentElement,was=h.className==='dk';document.getElementById('bdg').classList.toggle('dk',d);h.className=d?'dk':'';
+if(d!==was){/* iPhone reads the colour behind its clock one change late: show a thin top strip twice, so it reads again after the new colour is on screen */var n=document.createElement('meta');n.name='theme-color';n.content=d?'#0E1511':'#EFF3EA';tc.parentNode.replaceChild(n,tc);tc=n;[80,600].forEach(function(ms){setTimeout(function(){var o=document.createElement('div');o.className='top';document.body.appendChild(o);setTimeout(function(){o.remove()},300)},ms)})}}
+dark(document.documentElement.className==='dk');
 addEventListener('message',function(e){if(!O.test(e.origin)||!e.data||typeof e.data!=='object')return;var m=e.data;window.__src=e.source;window.__org=e.origin;
 if(m.vand==='tok'){try{if(m.t&&typeof m.t==='string'&&m.t.length<400)localStorage.setItem('vand_token',m.t);else if(!m.t){localStorage.removeItem('vand_token');window.pushOff&&pushOff()}}catch(x){}}
 else if(m.vand==='vapid'){window.pushKey&&pushKey(m.k)}
