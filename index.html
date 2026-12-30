@@ -22,7 +22,7 @@ iframe{position:fixed;inset:0;z-index:1;width:100%;height:100%;border:0;display:
 #sp{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-items:center;transition:opacity .3s}
 #sp img{width:120px;height:120px;border-radius:28px}
 #sp.out{opacity:0;pointer-events:none}
-.top{position:fixed;left:0;right:0;top:0;height:5px;z-index:30;background:var(--bg)}
+.top{position:fixed;left:0;right:0;top:0;height:16px;z-index:30;background:var(--bg)}
 #bdg{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);z-index:10;background:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:14px 14px 14px 16px;display:none;align-items:center;gap:12px;font:14px/1.35 -apple-system,system-ui,sans-serif;color:#141412}
 #bdg.on{display:flex}#bdg p{margin:0;flex:1}#bdg b{display:block;font-size:15px}
 #bdg .ok{background:#C3E807;border:0;border-radius:999px;padding:9px 14px;font:600 14px -apple-system,system-ui,sans-serif;color:#141412}
@@ -38,16 +38,16 @@ iframe{position:fixed;inset:0;z-index:1;width:100%;height:100%;border:0;display:
 var sp=document.getElementById('sp');function hide(){sp.className='out';setTimeout(function(){sp.style.display='none'},350)}
 document.getElementById('app').addEventListener('load',function(){setTimeout(hide,400)});setTimeout(hide,6000);
 (function(){var O=/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/,tc=document.querySelector('meta[name=theme-color]');
+function strip(){var o=document.createElement('div');o.className='top';document.body.appendChild(o);requestAnimationFrame(function(){requestAnimationFrame(function(){o.remove()})})}
 function dark(d){d=!!d;var h=document.documentElement,was=h.className==='dk';document.getElementById('bdg').classList.toggle('dk',d);h.className=d?'dk':'';
-if(d!==was){/* iPhone reads the colour behind its clock one change late: show a thin top strip twice, so it reads again after the new colour is on screen */var n=document.createElement('meta');n.name='theme-color';n.content=d?'#0E1511':'#EFF3EA';tc.parentNode.replaceChild(n,tc);tc=n;[80,600].forEach(function(ms){setTimeout(function(){var o=document.createElement('div');o.className='top';document.body.appendChild(o);setTimeout(function(){o.remove()},300)},ms)})}}
+if(d!==was){tc.content=d?'#0E1511':'#EFF3EA';/* iPhone reads the colour behind its clock only when a fixed element taller than 10px is added or removed: show a 16px strip in the page colour for two frames, now and once more when the app has repainted */strip();setTimeout(strip,400)}}
 dark(document.documentElement.className==='dk');
-/* Light / Dark / Auto. The saved choice wins while the app starts. When someone picks another look by hand on an iPhone home-screen app, open again once: iPhone only reads the colour behind its clock on a fresh start. */
+/* Light / Dark / Auto. The saved choice wins while the app starts. */
 var held=null,first=true;
 function saved(){try{return localStorage.getItem('vand_theme')||''}catch(e){return''}}
 function theme(m){var ok=/^(light|dark|auto)$/.test(m.mode),old=saved(),boot=first;first=false;
 if(boot&&ok&&old&&old!==m.mode){held=m;setTimeout(function(){if(held){var h=held;held=null;put(h)}},1500);return}
-var flip=!!m.dark!==(document.documentElement.className==='dk'),hand=!boot&&!held&&ok&&old&&old!==m.mode;held=null;put(m);
-if(flip&&hand&&navigator.standalone===true){sp.style.display='';sp.className='';setTimeout(function(){location.reload()},450)}}
+held=null;put(m)}
 function put(m){dark(m.dark);try{if(/^(light|dark|auto)$/.test(m.mode))localStorage.setItem('vand_theme',m.mode)}catch(e){}}
 addEventListener('message',function(e){if(!O.test(e.origin)||!e.data||typeof e.data!=='object')return;var m=e.data;window.__src=e.source;window.__org=e.origin;
 if(m.vand==='tok'){try{if(m.t&&typeof m.t==='string'&&m.t.length<400)localStorage.setItem('vand_token',m.t);else if(!m.t){localStorage.removeItem('vand_token');window.pushOff&&pushOff()}}catch(x){}}
