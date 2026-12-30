@@ -11,7 +11,7 @@ self.addEventListener('push', function (e) {
   }).then(function (j) {
     var n = Math.max(0, parseInt(j && j.n, 10) || 0);
     if (self.navigator && self.navigator.setAppBadge) { try { n ? self.navigator.setAppBadge(n) : self.navigator.clearAppBadge(); } catch (x) {} }
-    return self.registration.showNotification('V&', { body: String(j && j.body || 'You have an update in V&'), icon: 'icon-192.png?v=10', badge: 'favicon-circle.png?v=10', tag: 'vand', renotify: true });
+    return self.registration.showNotification('V&', { body: String(j && j.body || 'You have an update in V&'), icon: 'icon-192.png?v=12', badge: 'favicon-circle.png?v=12', tag: 'vand', renotify: true });
   }));
 });
 self.addEventListener('notificationclick', function (e) {
